@@ -1,9 +1,10 @@
 import * as T from 'three'
+import {layout} from './layout.js'
 import {v} from './terrain.js'
 import {group,part,ball,box,cyl,round,rod,pipe,batch,white,red,black,dark,steel,gold,label,lit,aqua,shade} from './forms.js'
 const trim=0xb8b3a6
 export function landing(parent){
- const p=group(parent,38,0,21)
+ const p=group(parent,layout.lander[0],0,layout.lander[1])
  cyl(p,0x88452d,0,.03,0,9,.09)
  for(let k=0;k<12;k++){
  const a=group(p);a.rotation.y=k*Math.PI/6
@@ -81,7 +82,7 @@ export function excavator(parent){
  }
 }
 export function panels(parent){
- const field=group(parent,-51,0,7),rack=group(field)
+ const field=group(parent,layout.array[0],0,layout.array[1]),rack=group(field)
  const surface=new T.MeshStandardMaterial({color:0x253655,roughness:.27,metalness:.26})
  for(let x=-2;x<=2;x++)for(let z=-3;z<=3;z++){
  const a=group(rack,x*8.6,0,z*6.4)
@@ -97,14 +98,14 @@ export function panels(parent){
  }
  batch(rack)
  for(let i=0;i<4;i++){
- round(field,white,8+i*2.83,1.05,24,2.45,2.1,3,.15)
- for(let j=0;j<10;j++)box(field,dark,8+i*2.83,1.17+j*.064,25.5,1.8,.029,.028)
+ round(field,white,layout.batteries[0]+i*2.83,1.05,layout.batteries[1],2.45,2.1,3,.15)
+ for(let j=0;j<10;j++)box(field,dark,layout.batteries[0]+i*2.83,1.17+j*.064,25.5,1.8,.029,.028)
  }
  pipe(field,black,[[18,.18,24],[25,.18,20],[27,.18,11],[36,.18,7],[45,.18,7],[46,.18,0]],.19)
  return t=>{rack.scale.y=.14+.86*T.MathUtils.smoothstep(t,12,19)}
 }
 export function processing(parent){
- const p=group(parent,19,0,0),cover=group(parent,19,0,0)
+ const p=group(parent,layout.plant[0],0,layout.plant[1]),cover=group(parent,layout.plant[0],0,layout.plant[1])
  shade(p,0,.43,0,15,8)
  for(let j=-6;j<=6;j++)box(p,dark,j,.422,0,.025,.012,8.93)
  round(p,steel,0,.18,0,14,.48,9,.14)
@@ -140,7 +141,7 @@ export function processing(parent){
  pipe(p,0xbf7941,[[10,.82,4],[8,.82,4.3],[5,.82,3],[4.97,.82,1],[4.97,.82,0]],.14)]
  const beads=[]
  for(const [k,path] of paths.entries())for(let j=0;j<5;j++)beads.push([ball(p,k?lit:aqua,0,0,0,.162,.162,.162),path,j])
- const drill=group(p,10,0,4)
+ const drill=group(p,layout.drill[0],0,layout.drill[1])
  cyl(drill,dark,0,.4,0,1.66,.83)
  cyl(drill,steel,0,3.04,0,.32,6.17)
  for(let k=0;k<3;k++){

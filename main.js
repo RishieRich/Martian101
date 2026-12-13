@@ -5,9 +5,18 @@ import {landscape,v} from './terrain.js'
 import {surveyor} from './forms.js'
 import {settlement} from './settlement.js'
 import {initUI} from './ui.js'
+import {initGame} from './game/game.js'
 const $=id=>document.getElementById(id)
 const canvas=$('scene'),mix=$('blend'),ctx=mix.getContext('2d',{alpha:false})
-const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+function createRenderer(){
+ try{return new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}
+ catch{
+   $('load').innerHTML='<img src="./mars.svg" alt=""><strong>WebGL 2 unavailable</strong><p>Enable hardware acceleration or try another browser.</p><a href="'+new URL('./previews/mars-57.jpg',import.meta.url).href+'">View station preview</a>'
+   return null
+ }
+}
+const renderer=createRenderer()
+if(renderer){
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate=false
@@ -45,10 +54,32 @@ const shots=[
 function resize(){
  const w=innerWidth,h=innerHeight
  cam.aspect=w/h;cam.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(2073600/(w*h))))
+ const limit=game.active?(matchMedia('(pointer:coarse)').matches?760000:1440000):2073600
+ renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(limit/(w*h))))
  renderer.setSize(w,h,false);mix.width=canvas.width;mix.height=canvas.height
- fadeFrame=-1;dirty=true
+ fadeFrame=-1;dirty=true;game.resize()
 }
+let savedFilm
+const game=initGame({canvas,world,ground,base,cam,hemi,key,person,renderer,colony},()=>{
+ cam.copy(savedFilm.camera)
+ controls.enabled=exploring
+ $('ui').hidden=false
+ canvas.style.cursor=''
+ shadow=''
+ resize()
+ seek(t,savedFilm.playing)
+ render()
+})
+$('firstSol').onclick=()=>{
+ savedFilm={camera:cam.clone(),playing}
+ playing=false;controls.enabled=false;last=0
+ $('ui').hidden=true;mix.style.opacity=0
+ game.begin();resize()
+}
+canvas.addEventListener('webglcontextlost',()=>{
+ $('load').hidden=false;$('load').textContent='Graphics interrupted. Reload to continue from your last checkpoint.'
+})
+canvas.addEventListener('webglcontextrestored',()=>location.reload())
 resize();window.addEventListener('resize',resize)
 function renderShot(i,u,time,free=false){
  const inside=!free&&(i===3||i===4)
@@ -108,8 +139,12 @@ function explore(index){
  seek(t,!exploring&&t<60)
 }
 controls.addEventListener('change',()=>dirty=true)
-const ui=initUI({seek,explore,get time(){return t},get playing(){return playing},get exploring(){return exploring}})
+const ui=initUI({seek,explore,get time(){return t},get playing(){return playing},get exploring(){return exploring},get gaming(){return game.active}})
 function loop(now){
+ if(game.active){
+   game.frame(last?(now-last)*.001:0,now)
+   last=now;requestAnimationFrame(loop);return
+ }
  if(playing&&!document.hidden){
  if(last)t=Math.min(60,t+(now-last)*.001)
  if(t>=60)playing=false
@@ -120,11 +155,12 @@ function loop(now){
 }
 document.addEventListener('visibilitychange',()=>last=0)
 window.mars={
- seek(seconds){if(exploring)explore(-1);seek(seconds);render();return t},
+ seek(seconds){if(game.active)game.end();if(exploring)explore(-1);seek(seconds);render();return t},
  frame(n){return this.seek(n/30)},
  clean(hide=true){$('ui').hidden=hide;canvas.style.cursor=hide?'none':''},
- play(){seek(t===60?0:t,true)},pause(){seek(t)},
+ play(){if(game.active)game.end();seek(t===60?0:t,true)},pause(){seek(t)},
  get time(){return t},get playing(){return playing}
 }
 render();$('load').hidden=true
 requestAnimationFrame(loop)
+}

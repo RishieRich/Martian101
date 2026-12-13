@@ -95,3 +95,9 @@ nav{top:56px}nav button{padding:0 15px;font-size:13px;height:34px;min-height:34p
 header{top:14px}#player{bottom:8px}#track{margin:0}#story{bottom:86px}h1{font-size:36px;margin:4px 0}#desc{font-size:13px}#place,#inspect small,#details .eyebrow{display:none}
 #details{margin-bottom:6px;padding:10px 18px}#details h2{font-size:18px;margin:0}
 }
+#firstSol{color:#ffad80}
+#firstSol:hover{background:#ff875524;color:white}
+@media(max-width:950px){nav button{padding:0 12px}}
+@media(max-width:760px){nav{top:56px;left:50%;white-space:nowrap}}
+@media(max-width:450px){nav button{font-size:12px;padding:0 11px;gap:6px}nav button svg{width:14px}}
+@media(max-width:370px){nav button{padding:0 9px}nav button svg{display:none}}

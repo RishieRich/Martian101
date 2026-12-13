@@ -1,6 +1,6 @@
-# Project Mars — Engineering a Second Home
+# Martian 101 — Your First Sol
 
-A silent, one-minute WebGL film and orbital site viewer for an imagined 100-person settlement in Arcadia Planitia, circa 2070. The artwork, terrain, dust, construction equipment, buildings and interiors are generated locally. No external assets, API keys or application backend are required at runtime.
+Watch the original one-minute Project Mars film, orbit the site in **Explore**, or choose **Play First Sol** at any point. Take the first shift as a systems engineer at a 100-person settlement in Arcadia Planitia in 2070. The film remains silent. The game synthesizes local suit and vehicle sounds. The scene is procedural and runs without a backend, account, remote assets or API keys.
 
 ## Start
 
@@ -12,6 +12,27 @@ npm.cmd run dev
 ```
 
 Open [localhost:5173](http://localhost:5173/). The server listens on localhost only. Press Ctrl+C in its terminal to stop it. On macOS or Linux use `npm` in place of `npm.cmd`. Run `npm.cmd run build` to produce the static `dist` directory and `npm.cmd run preview` to serve that build locally.
+
+## Play First Sol
+
+Start in the commons. Look for the orange diamond and approach the air monitor on your left. Walk around the central planter to check your suit. Cycle the marked airlock, then head to Kestrel on the striped bay. Follow the paired poles out to the weather mast. Brake and exit to inspect it. Bring the rover back along the same route. Continue on foot to the ice works, oxygen plant, crop gallery and emergency power cabinet.
+
+| Action | Desktop | Touch |
+| --- | --- | --- |
+| Move, drive, reverse, steer | WASD or arrow keys | Left stick, down to reverse |
+| Look around | Click the view for mouse lock, drag if unavailable, Q/R to turn | Drag the view with a second finger |
+| Run | Hold Shift | Push the stick to its edge |
+| Inspect, cycle a door, board or exit | E or click the action | Tap the action above the controls |
+| Jump or brake | Space | Jump or Brake |
+| Switch chase and cab | C | Cam |
+| Map or journal | M or Tab | Map or book icon |
+| Pause and release mouse | Escape | Pause icon |
+
+The map has separate station and ridge scales. The journal tracks objectives, power, reserves and bonuses. Pause for sensitivity, sound, camera sway, recovery, a new game or the film. When mouse lock is unavailable, drag or use Q/R. After Escape, select Resume or click the view again to recapture the mouse.
+
+Six missions award 1,100 XP. Discover ten sites for 150 more. Complete the shift without a failed command or rescue and keep suit oxygen, suit power and rover charge at or above 20% for 100 XP. The top rank is Mars Pioneer at 1,350. In free roam, visit optional sites and reopen the report from the journal. Choose Winter Watch when starting another game for alternate faults and a solar blackout.
+
+The suit replenishes in the commons and farm. Stop in the rover bay to charge Kestrel. Recover at habitat returns the player and rover to safety while preserving objectives and forfeiting the safe shift bonus. Local storage holds one checkpoint, preferences and a personal best for this browser and origin. New game replaces this checkpoint. No progress is uploaded. The report can download a local PNG or copy your result. On localhost the shared link points to the GitHub project. When hosted it points to the current app URL.
 
 ## Watch and record
 
@@ -47,5 +68,10 @@ With the dev server running and Chrome installed, run `npm.cmd test` to check pl
 - `terrain.js` creates multiscale terrain, rock fields, atmosphere and dust.
 - `forms.js`, `settlement.js`, `machines.js` and `interiors.js` build the scene and animate components.
 - `index.html`, `style.css` and `ui.js` supply the player, site guide and resource estimates.
+- `layout.js` and `game/` provide shared site coordinates and the playable campaign. See [game architecture and checks](GAMEPLAY.md) and [science and simulation limits](SCIENCE.md).
 
-The six ten-second shots use dissolves in a shared 3D site. Time-lapse assembly, sectional views and flow bands explain the design. This is an illustrative model with fixed daily assumptions. It does not simulate life-support control, structural loads or mission safety.
+The six shots use dissolves, time-lapse assembly, sectional views and flow bands to explain the design. The game adds a simplified resource model. Neither mode predicts mission safety.
+
+## Static hosting
+
+For a Vercel project use the Vite preset, the repository root, `npm run build` and output directory `dist`. No environment variables or server functions are needed. WebGL 2 is required for the interactive modes.
