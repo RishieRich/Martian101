@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#211614"><title>Project Mars — A Second Home</title>
+<link rel="icon" href="./mars.svg">
+</head>
+<body>
+<main id="stage">
+<canvas id="scene" aria-label="Mars settlement, real-time 3D animation"></canvas>
+<canvas id="blend"></canvas>
+<div id="ui">
+<header>
+<div class="brand"><img src="./mars.svg" alt="">PROJECT <strong>MARS</strong></div>
+<nav aria-label="Experience mode">
+<button id="film" aria-pressed="true" data-icon="film">Cinematic</button>
+<button id="explore" aria-pressed="false" data-icon="orbit">Explore</button>
+</nav>
+<button id="info" data-icon="book"><span>Mission brief</span></button>
+</header>
+<div id="story">
+<div class="eyebrow"><i></i><span id="number">Chapter 01</span><b>/</b>06</div>
+<h1 id="heading">The hostile planet</h1>
+<div id="desc"></div>
+</div>
+<div id="place"><span data-icon="pin"></span><div>ARCADIA PLANITIA<small>40° N &nbsp; 195° E</small></div></div>
+<div id="player">
+<div id="track"><div id="bars"></div><input type="range" min="0" max="60" value="0" step="0.01" aria-label="Timeline"><output id="hover"></output></div>
+<div id="controls">
+<button id="play" title="Pause (Space)" data-icon="pause"></button>
+<button id="restart" title="Restart (R)" data-icon="restart"></button>
+<div class="time"><time>00:00</time><span>/</span>01:00</div>
+<div class="spacer"></div>
+<button id="chapters" title="Chapters" data-icon="list"><span>Chapters</span></button>
+<em></em>
+<button id="clean" title="Hide interface (H) · Press H or tap to restore" data-icon="eye"></button>
+<button id="full" title="Fullscreen (F)" data-icon="full"></button>
+</div></div>
+<section id="menu" hidden></section>
+<div id="inspect" hidden><div id="details"><div class="eyebrow"><i></i>Site guide</div><h2></h2><p></p></div><div id="sites"></div><small>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</small></div>
+<div id="overlay" hidden><aside role="dialog" aria-modal="true" aria-label="Mission brief">
+<button id="close" title="Close" data-icon="close"></button>
+<div class="eyebrow"><i></i>Mission brief &nbsp; / &nbsp; 2070</div>
+<h2>Room for 100</h2>
+<p>At the edge of Arcadia Planitia, buried habitats share a pressurized spine. Robots would verify ice, commission power and stockpile air before the crew leaves Earth.</p>
+<div class="tabs"><button id="model" aria-pressed="true">Daily balance</button><button id="sources" aria-pressed="false">Evidence &amp; limits</button></div>
+<div id="notes"></div>
+</aside></div>
+</div>
+<div id="load"><img src="./mars.svg" alt="">Preparing terrain</div>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
