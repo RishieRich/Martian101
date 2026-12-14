@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {group,part,box,round,cyl,rod,ball,white,black,red,steel,lit,aqua,label,batch,shade} from '../forms.js'
+import {group,part,box,round,cyl,rod,ball,white,black,red,steel,lit,aqua,label,batch} from '../forms.js'
 import {layout} from '../layout.js'
 import {height,v,noise} from '../terrain.js'
 import {buildRover} from './rover.js'
-import {clamp,distance} from './sol.js'
+import {clamp} from './sol.js'
 import {bounds,sites,blocks,intersects} from './navigation.js'
 
 // The film mesh gets coarser near the horizon. Sample its actual triangles for contact.

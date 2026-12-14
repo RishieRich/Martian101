@@ -2,18 +2,24 @@
   "name": "project-mars",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
+  },
   "scripts": {
     "dev": "vite --host localhost --port 5173 --strictPort",
     "build": "vite build",
+    "start": "node server.mjs",
+    "lint": "oxlint --deny-warnings .",
     "preview": "vite preview",
-    "test": "node verify.mjs"
+    "test": "node test-sol.mjs && node test-production.mjs"
   },
   "dependencies": {
-    "three": "0.180.0",
-    "@fontsource-variable/manrope": "^5.2.6"
+    "@fontsource-variable/manrope": "^5.2.6",
+    "three": "0.180.0"
   },
   "devDependencies": {
-    "vite": "^7.3.1",
-    "playwright-core": "^1.56.1"
+    "oxlint": "1.97.0",
+    "playwright-core": "^1.56.1",
+    "vite": "^7.3.1"
   }
 }

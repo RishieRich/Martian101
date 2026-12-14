@@ -1,7 +1,6 @@
 import {Vector3} from 'three'
 import {missions,tasks,mission,score,finish,clamp,distance,bearing,degrees,systems} from './sol.js'
 import {actor,near,objective,onPad} from './navigation.js'
-import {pad} from './panels.js'
 
 const icons={
   map:'M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17m8-14v17',

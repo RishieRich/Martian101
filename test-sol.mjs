@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {newSol,score,rank,discover,advance,locations,tasks,simulate,dispatch,stabilize,systems,readSave,finish} from './game/sol.js'
-import {clear,move,createMotion,sites,board,transfer,onPad,near,objective} from './game/navigation.js'
+import {clear,move,createMotion,board,transfer,onPad} from './game/navigation.js'
 import {solution,mapPanel} from './game/panels.js'
 
 for(let variant=0;variant<=1;variant++){
