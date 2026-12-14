@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {layout} from './layout.js'
 import {noise,random} from './terrain.js'
 import {group,part,ball,box,cyl,round,rod,pipe,batch,white,red,black,dark,steel,label,lit,shade} from './forms.js'
 import {landing,excavator,panels,processing} from './machines.js'
@@ -18,8 +19,8 @@ function corridor(parent,x,z,len,axis){
 function vaults(parent){
  const halls=group(parent)
  corridor(halls,0,-12.3,9.6,'z')
- corridor(halls,0,-17,55,'x')
- for(let [i,x] of [-27,-16.2,-5.4,5.4,16.2,27].entries()){
+ corridor(halls,0,layout.spineZ,55,'x')
+ for(let [i,x] of layout.vaults.entries()){
  const p=group(halls,x,0,-29.5)
  cyl(p,trim,0,1,0,4.56,20,'z')
  // Native cover kept clear of front inspection ports
@@ -83,7 +84,7 @@ function hub(parent){
  batch(p)
 }
 function greenhouse(parent){
- const p=group(parent,-18,0,0)
+ const p=group(parent,layout.farm[0],0,layout.farm[1])
  box(p,steel,0,.36,0,10.26,.66,21)
  box(p,white,0,1.5,0,10.12,2.5,20.7)
  cyl(p,glass,0,1,0,5,20.63,'z')

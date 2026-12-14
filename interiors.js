@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {layout} from './layout.js'
 import {group,box,ball,round,cyl,part,rod,shade,label,batch,black,steel,white,red,lit,aqua} from './forms.js'
 import {random} from './terrain.js'
 const trim=0xb5b8b2,oak=0xad7250,ceramic=0xe6e7df
@@ -198,7 +199,7 @@ function commons(p){
  return skin
 }
 export function interiors(colony){
- const farm=group(colony,-18,0,0),hub=group(colony)
+ const farm=group(colony,layout.farm[0],0,layout.farm[1]),hub=group(colony)
  const water=farmRoom(farm),skin=commons(hub)
  const fixtures=[]
  for(let i=0;i<3;i++){

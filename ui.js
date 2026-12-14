@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const paths={
+ game:'M8 7h8q4 0 5 6l1 5q-1 4-5 0l-2-2H9l-2 2q-4 4-5 0l1-5q1-6 5-6ZM6 12h4m-2-2v4m7-1h.2m2-2h.2',
  film:'M3 5h18v14H3z M8 5v14M16 5v14M3 10h5m8 0h5M3 14h5m8 0h5',
  orbit:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M21 3C15-2-3 16 3 21S27 8 21 3Z',
  book:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1V20',
@@ -69,7 +70,7 @@ export function initUI(app){
  document.onfullscreenchange=()=>$('full').innerHTML=icon(document.fullscreenElement?'small':'full')
  $('full').onclick=full
  $('clean').onclick=()=>window.mars.clean()
- $('scene').onclick=()=>{if($('ui').hidden)window.mars.clean(false)}
+ $('scene').onclick=()=>{if(!app.gaming&&$('ui').hidden)window.mars.clean(false)}
  $('restart').onclick=()=>app.seek(0,true)
  $('play').onclick=toggle
  $('film').onclick=()=>{if(app.exploring)app.explore(-1);else if(!app.playing)toggle()}
@@ -99,6 +100,7 @@ export function initUI(app){
  out.style.left=Math.min(range.clientWidth-out.offsetWidth,Math.max(0,e.offsetX-out.offsetWidth/2))+'px'
  }
  document.addEventListener('keydown',e=>{
+ if(app.gaming)return
  const k=e.key.toLowerCase()
  if(!$('overlay').hidden){if(k==='escape')close();return}
  if(e.altKey||e.ctrlKey||e.metaKey)return
