@@ -34,7 +34,7 @@ export function journal(s,prefs){
       return `<div class="${done?'complete':i===j?'active':''}"><b>${done?'✓':pad(j+1)}</b><div>${name}
       ${i===j&&!done?tasks.slice(start,missions[j+1]?.[0]??finish).map(([id,text],k)=>'<small>'+(k+start<s.step?'✓ ':k+start===s.step?'→ ':'· ')+text+'</small>').join(''):''}</div><span>+${reward}</span></div>`
     }).join('')}</div>`+
-    `<p>Survey · ${s.visited.length}/${locations.length} locations · +150 XP<br>Safe shift · +100 XP for no failed commands or rescues and all suit and rover gauges ≥20% at completion. ${s.errors||s.rescues||s.minimum<20?'Try again next shift.':efficient(s)?'Earned.':''}</p>`+
+    `<p>Survey · ${s.visited.length}/${locations.length} locations · +150 XP<br>Safe shift · +100 XP for no failed commands or rescues and all suit and rover gauges ≥20% throughout the shift. ${s.errors||s.rescues||s.minimum<20?'Try again next shift.':efficient(s)?'Earned.':''}</p>`+
     values(['Grid',sys.supply+' / '+sys.demand+' kW'],['Battery',Math.floor(s.storage)+' kWh'],['Stability',sys.stability+'%'],['Water',s.water.toFixed(1)+' L'],['Oxygen',s.oxygen.toFixed(1)+' kg'],['Crops',sys.crops?'Alert':'Stable'])+
     (s.step===finish?action('report','Mission report','primary'):'')+action('resume','Back to station')
 }

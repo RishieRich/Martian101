@@ -43,7 +43,7 @@ export function newSol(variant=0){
   return {
     variant,step:0,visited:['hab'],errors:0,rescues:0,seconds:0,driveMetres:0,
     suit:100,power:100,battery:100,oxygen:84,water:150,storage:2000,
-    storm:0,shed:0,peak:0,finishedAt:0,minimum:100
+    storm:0,shed:0,finishedAt:0,minimum:100
   }
 }
 export const mission = s=>missions.filter(m=>s.step>=m[0]).length-1

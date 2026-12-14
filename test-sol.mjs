@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {newSol,score,rank,discover,advance,locations,tasks,simulate,dispatch,stabilize,systems,readSave,finish} from './game/sol.js'
 import {clear,move,createMotion,sites,board,transfer,onPad,near,objective} from './game/navigation.js'
-import {solution} from './game/panels.js'
+import {solution,mapPanel} from './game/panels.js'
 
 for(let variant=0;variant<=1;variant++){
   const s=newSol(variant)
@@ -47,6 +47,8 @@ for(let variant=0;variant<=1;variant++){
   assert.equal(rank(s),'Martian Systems Engineer')
 }
 const m=createMotion()
+assert.match(mapPanel(newSol(),m,false),/Arcadia Station/)
+assert.match(mapPanel(newSol(),m,true),/Ridge sector/)
 assert(clear(m.p.x,m.p.z,'hub',m.car))
 assert(!clear(0,0,'hub',m.car))
 assert(!clear(0,0,'out',m.car))
@@ -60,6 +62,11 @@ assert(board(m))
 assert(onPad(m))
 for(let j=0;j<180;j++)move(m,{forward:1,side:0,brake:false},1/60)
 assert(m.car.x>24);assert(!onPad(m))
+const parkedOverPlayer=createMotion({car:m.car,p:{...m.car,room:'out'},driving:true})
+assert(parkedOverPlayer.driving)
+assert(board(parkedOverPlayer))
+assert(clear(parkedOverPlayer.p.x,parkedOverPlayer.p.z,'out',parkedOverPlayer.car))
+assert(!createMotion({car:{x:0,z:0,yaw:0},p:m.p,driving:true}).driving)
 assert(board(m))
 assert(clear(m.p.x,m.p.z,'out',m.car))
 const empty=newSol()

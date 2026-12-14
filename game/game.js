@@ -87,10 +87,11 @@ export function initGame(scene,leave){
   }
   function recover(){
     m=createMotion()
-    Object.assign(sol,{rescues:sol.rescues+1,suit:100,power:100,battery:100,
+    if(sol.step<finish)sol.rescues++
+    Object.assign(sol,{suit:100,power:100,battery:100,
       storage:Math.max(sol.storage,500),oxygen:Math.max(42,sol.oxygen),water:Math.max(50,sol.water)})
     mode='';cycle=null;hud.cycle(1);resume()
-    hud.tell('Back in the commons. Kestrel is at its bay. Your assignment is still active.','Recovery team')
+    hud.tell('Back in the commons. Kestrel is at its bay. Your progress is safe.','Recovery team')
     save()
   }
   function start(variant){

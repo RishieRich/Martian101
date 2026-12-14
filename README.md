@@ -32,7 +32,9 @@ The map has separate station and ridge scales. The journal tracks objectives, po
 
 Six missions award 1,100 XP. Discover ten sites for 150 more. Complete the shift without a failed command or rescue and keep suit oxygen, suit power and rover charge at or above 20% for 100 XP. The top rank is Mars Pioneer at 1,350. In free roam, visit optional sites and reopen the report from the journal. Choose Winter Watch when starting another game for alternate faults and a solar blackout.
 
-The suit replenishes in the commons and farm. Stop in the rover bay to charge Kestrel. Recover at habitat returns the player and rover to safety while preserving objectives and forfeiting the safe shift bonus. Local storage holds one checkpoint, preferences and a personal best for this browser and origin. New game replaces this checkpoint. No progress is uploaded. The report can download a local PNG or copy your result. On localhost the shared link points to the GitHub project. When hosted it points to the current app URL.
+The suit replenishes in the commons and farm. Stop in the rover bay to charge Kestrel. **Recover at habitat** returns you and the rover to safety while preserving objectives. Using recovery during a mission forfeits the safe shift bonus. Recovery in free exploration preserves all earned XP.
+
+Local storage holds one checkpoint, preferences and a personal best for this browser and origin. New game replaces this checkpoint. No progress is uploaded. The report can download a local PNG or copy your result. On localhost the shared link points to the GitHub project. When hosted it points to the current app URL.
 
 ## Watch and record
 
@@ -57,6 +59,10 @@ window.mars.pause()
 For offline capture, wait for `window.mars` and `document.fonts.ready`, then take a browser screenshot after each call to `frame(n)` for 0 through 1799. A second canvas composits chapter dissolves, so capture the whole viewport.
 
 ## Preview and verification
+
+[First Sol gameplay screenshots, test results and performance](GAMEPLAY.md)
+
+[![Kestrel leaving the rover bay](previews/first-sol/sol-drive.jpg)](GAMEPLAY.md)
 
 [Survey](previews/mars-2.jpg) · [Robotic buildout](previews/mars-12.jpg) · [Life support](previews/mars-23.jpg) · [Crops](previews/mars-34.jpg) · [Commons](previews/mars-43.jpg) · [Aerial](previews/mars-57.jpg)
 

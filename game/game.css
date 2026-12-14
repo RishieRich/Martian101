@@ -158,6 +158,8 @@
   #game{--rim:10px}
   #game #vitals{bottom:12px;left:50%;transform:translateX(-50%);padding:5px 10px}
   #game #habReadout{display:none}
+  #game #visor:has(#swap:not([hidden])) #habReadout{display:block;bottom:20px;left:calc(50% + 80px);right:auto}
+  #habReadout small{display:none}
   #game #use{bottom:64px}
   #game #help,#course{display:none}
   #game #stick{width:96px;height:96px;left:4vw;bottom:14px}

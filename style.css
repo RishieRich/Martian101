@@ -98,6 +98,7 @@ header{top:14px}#player{bottom:8px}#track{margin:0}#story{bottom:86px}h1{font-si
 #firstSol{color:#ffad80}
 #firstSol:hover{background:#ff875524;color:white}
 @media(max-width:950px){nav button{padding:0 12px}}
+@media(min-width:761px) and (max-width:950px){.brand{font-size:14px;gap:8px}.brand img{width:28px}nav button{font-size:13px;gap:6px}}
 @media(max-width:760px){nav{top:56px;left:50%;white-space:nowrap}}
 @media(max-width:450px){nav button{font-size:12px;padding:0 11px;gap:6px}nav button svg{width:14px}}
 @media(max-width:370px){nav button{padding:0 9px}nav button svg{display:none}}

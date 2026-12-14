@@ -62,10 +62,14 @@ export function createMotion(checkpoint){
   const p=spawn(),car=park()
   const good=q=>q&&[q.x,q.z,q.yaw].every(Number.isFinite)&&Math.abs(q.yaw)<1e6
   const a=checkpoint?.p,b=checkpoint?.car
-  if(good(b)&&clear(b.x,b.z,'out',null))Object.assign(car,{x:b.x,z:b.z,yaw:b.yaw})
-  if(good(a)&&['hub','farm','out'].includes(a.room)&&clear(a.x,a.z,a.room,car))
+  const validCar=good(b)&&clear(b.x,b.z,'out',null)
+  if(validCar)Object.assign(car,{x:b.x,z:b.z,yaw:b.yaw})
+  // The last on-foot position can be underneath the rover after a turn.
+  // Only the vehicle must be clear when resuming in the cab.
+  const driving=!!validCar&&checkpoint.driving===true&&a?.room==='out'
+  if(driving)Object.assign(p,car,{room:'out'})
+  else if(good(a)&&['hub','farm','out'].includes(a.room)&&clear(a.x,a.z,a.room,car))
     Object.assign(p,{x:a.x,z:a.z,yaw:a.yaw,room:a.room})
-  const driving=!!checkpoint?.driving&&p.room==='out'&&good(b)&&car.x===b.x&&car.z===b.z
   return {p,car,driving,speed:0,steer:0,vx:0,vz:0,spin:0,jump:0,vy:0,pitch:0,look:0,bob:0,cockpit:false}
 }
 export const checkpoint=m=>({car:{...m.car},p:{...m.p},driving:m.driving})
