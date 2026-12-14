@@ -6,7 +6,7 @@ try{
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
- await page.goto('http://localhost:5173/')
+ await page.goto(process.env.MARS_URL||'http://localhost:5173/')
  await page.waitForFunction(()=>window.mars)
  const results=await page.evaluate(async ()=>{
  const gl=document.querySelector('#scene').getContext('webgl2')

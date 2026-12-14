@@ -15,7 +15,9 @@ Start with [controls and setup](README.md#play-first-sol). Read [the engineering
 
 ## Reproducing the checks
 
-Run the browser checks individually in Chrome with the development server on port 5173. The production check starts its own loopback preview on port 4173. The campaign test uses a controlled animation clock, keyboard, drag and DOM interactions. Only development builds with `?testSol` expose a read-only copy of gameplay state. The touch and production smoke tests stage a saved checkpoint to isolate vehicle checks.
+Run `npm.cmd run build` and then `npm.cmd test` with Chrome installed. The tests start the production server on a disposable port and check the rules, assets, HTTP behavior, film and gameplay entry. The separate performance script starts its own Vite preview on port 4173. For the desktop, touch and campaign scripts run the development server on port 5173.
+
+The campaign test uses a controlled animation clock, keyboard, drag and DOM interactions. Only development builds with `?testSol` expose a read-only copy of gameplay state. The touch and performance tests stage a saved checkpoint to isolate vehicle checks.
 
 | Command | Result on 14 December 2026 |
 | --- | --- |

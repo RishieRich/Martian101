@@ -11,7 +11,9 @@ const canvas=$('scene'),mix=$('blend'),ctx=mix.getContext('2d',{alpha:false})
 function createRenderer(){
  try{return new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}
  catch{
-   $('load').innerHTML='<img src="./mars.svg" alt=""><strong>WebGL 2 unavailable</strong><p>Enable hardware acceleration or try another browser.</p><a href="'+new URL('./previews/mars-57.jpg',import.meta.url).href+'">View station preview</a>'
+   const logo=$('load').querySelector('img')
+   $('load').innerHTML='<strong>WebGL 2 unavailable</strong><p>Enable hardware acceleration or try another browser.</p><a href="'+new URL('./previews/mars-57.jpg',import.meta.url).href+'">View station preview</a>'
+   $('load').prepend(logo)
    return null
  }
 }

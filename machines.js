@@ -1,6 +1,5 @@
 import * as T from 'three'
 import {layout} from './layout.js'
-import {v} from './terrain.js'
 import {group,part,ball,box,cyl,round,rod,pipe,batch,white,red,black,dark,steel,gold,label,lit,aqua,shade} from './forms.js'
 const trim=0xb8b3a6
 export function landing(parent){

@@ -1,12 +1,18 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',args:['--enable-unsafe-swiftshader']})
+const url=process.env.MARS_URL||'http://localhost:5173/'
 try{
  const page=await browser.newPage({viewport:{width:1366,height:768}})
  const errors=[]
  page.on('pageerror',e=>{errors.push(e);console.log(e.message)})
- page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log(m.text().slice(0,800))})
- await page.goto('http://localhost:5173/?t=2')
+ page.on('console',m=>{
+   if(m.type()==='error')errors.push(m.text())
+   if(m.type()==='warning')console.log(m.text().slice(0,800))
+ })
+ page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+ page.on('requestfailed',r=>errors.push(r.failure().errorText+' '+r.url()))
+ await page.goto(url+'?t=2')
  await page.waitForFunction(()=>window.mars!==undefined,null,{timeout:35000})
  const frames=process.argv.slice(2).map(Number)
  const capture=async name=>page.screenshot({path:'checks/'+name+'.jpg',quality:90})
@@ -55,14 +61,41 @@ try{
  await click('restart')
  assert((await state())[0]<5)
  console.log('Transport, brief, fullscreen, orbit and chapter checks passed')
+ await page.evaluate(()=>mars.seek(12))
+ await click('firstSol')
+ await page.waitForFunction(()=>document.querySelector('#assignment strong')?.textContent)
+ await page.keyboard.press('m')
+ await page.waitForSelector('#modal.map .ground-plan')
+ await page.keyboard.press('m')
+ await page.keyboard.press('Escape')
+ await page.click('[data-do=film]')
+ assert.deepEqual(await state(),[12,false])
+ console.log('First Sol, map and return to film passed')
  await page.setViewportSize({width:390,height:844})
  await page.evaluate(()=>mars.seek(3));await capture('mobile')
  await page.setViewportSize({width:1920,height:1080})
  for(const t of [2,12,23,34,43,57]){
  await page.evaluate(t=>{mars.clean();mars.seek(t)},t)
- await page.screenshot({path:'previews/mars-'+t+'.jpg',quality:93})
+ const folder=process.env.UPDATE_PREVIEWS==='1'?'previews':'checks'
+ await page.screenshot({path:folder+'/mars-'+t+'.jpg',quality:93})
  }
- console.log('Saved 1080p previews')
+ console.log('Captured six 1080p frames')
+ // Simulate a device without WebGL and verify the production asset URLs.
+ const fallback=await browser.newPage()
+ fallback.on('pageerror',e=>errors.push(e.message))
+ await fallback.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+     return type.startsWith('webgl')?null:original.call(this,type,...args)
+   }
+ })
+ await fallback.goto(url)
+ await fallback.waitForSelector('#load a')
+ assert(await fallback.locator('#load img').evaluate(img=>img.complete&&img.naturalWidth>0))
+ const preview=await fallback.request.get(await fallback.locator('#load a').getAttribute('href'))
+ assert.equal(preview.status(),200)
+ assert.match(preview.headers()['content-type'],/^image\/jpeg/)
+ console.log('WebGL fallback logo and station preview passed')
  }
- assert.equal(errors.length,0)
+ assert.deepEqual(errors,[])
 }finally{await browser.close()}

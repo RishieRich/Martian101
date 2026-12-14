@@ -1,3 +1,12 @@
 node_modules/
 dist/
 checks/
+.env
+.env.*
+!.env.example
+*.log
+.railway/
+.vercel/
+coverage/
+*.pem
+*.key

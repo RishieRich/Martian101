@@ -66,7 +66,9 @@ For offline capture, wait for `window.mars` and `document.fonts.ready`, then tak
 
 [Survey](previews/mars-2.jpg) · [Robotic buildout](previews/mars-12.jpg) · [Life support](previews/mars-23.jpg) · [Crops](previews/mars-34.jpg) · [Commons](previews/mars-43.jpg) · [Aerial](previews/mars-57.jpg)
 
-With the dev server running and Chrome installed, run `npm.cmd test` to check playback, restart image equality, controls, fullscreen, the site guide and clean capture. It regenerates the six preview JPEGs and writes inspection frames to `checks/`. Run `node playback.mjs` separately for a timed 1080p playback test. Set `BROWSER_CHANNEL` to `msedge` to test with Edge instead.
+With Chrome installed, run `npm.cmd run lint`, `npm.cmd run build` and `npm.cmd test`. The tests start a temporary production server and check the rules, HTTP responses, every built asset, film controls, First Sol and the WebGL fallback. Captures go to the ignored `checks/` folder. Set `UPDATE_PREVIEWS=1` only when intentionally refreshing the six tracked 1080p film frames. The aerial frame also supplies the mission card and WebGL fallback.
+
+For the full 60-second playback run `node playback.mjs` against the local dev server or set `MARS_URL` to a running build URL with a trailing slash. Set `BROWSER_CHANNEL` to `msedge` for Edge.
 
 ## Project map
 
@@ -77,6 +79,21 @@ With the dev server running and Chrome installed, run `npm.cmd test` to check pl
 - `layout.js` and `game/` provide shared site coordinates and the playable campaign. See [game architecture and checks](GAMEPLAY.md) and [science and simulation limits](SCIENCE.md).
 
 The six shots use dissolves, time-lapse assembly, sectional views and flow bands to explain the design. The game adds a simplified resource model. Neither mode predicts mission safety.
+
+## Railway
+
+Use the repository root, the `main` branch and Railpack with Node.js 24. Keep development dependencies available at build time. Vite needs them to produce `dist/`.
+
+| Setting | Value |
+| --- | --- |
+| Clean install for local reproduction | `npm ci --include=dev` |
+| Build command | `npm run build` |
+| Start command | `npm start` |
+| Healthcheck path | `/healthz` |
+
+`server.mjs` serves the compiled index and assets using Node built-ins. It binds to `0.0.0.0` on Railway's injected `PORT` and defaults to 8080 locally. No API keys are required. Ensure the public domain's target port matches the listening port. Remove stale service overrides that run Vite in dev or preview mode.
+
+After merging a release PR, verify [GitHub autodeploys](https://docs.railway.com/deployments/github-autodeploys) or use **Deploy Latest Commit**. [Redeploy](https://docs.railway.com/deployments/deployment-actions) on an older deployment reuses its code and settings. Check that `/healthz` returns HTTP 200 and compare its `commit` with the deployed GitHub revision. The value is null when Railway's Git SHA is absent. Verify **Play First Sol** loads the habitat.
 
 ## Static hosting
 
