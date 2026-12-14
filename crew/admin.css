@@ -1,0 +1,29 @@
+@import "@fontsource-variable/manrope/index.css";
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#12171a;color:#fffcf5;font:500 14px/1.55 'Manrope Variable',sans-serif;color-scheme:dark}
+header,main{width:min(94%,1440px);margin:auto}
+header,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:24px 0}
+header{font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:13px;border-bottom:1px solid #fff2}
+header span,p,article span{color:#bac0c3}
+header button,.tools label{margin-right:0;margin-left:auto}
+section{margin:42px 0}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.05em;margin:2px 0 24px}
+small{color:#ffab7c;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
+form{margin:16vh auto 0;width:min(100%,405px);background:#1a2025;padding:32px;border-radius:20px}
+button,input{padding:12px;border-radius:10px;border:1px solid #fff2;background:#ffffff07;font:inherit}
+button{font-weight:700;cursor:pointer}
+button:hover{border-color:#ffab7c}
+form input,form button{width:100%;margin-top:10px}
+form button{background:#ffab7c;color:#211b18;margin-top:22px}
+#error{color:#ffb595;text-align:center}
+#stats{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+@media(max-width:850px){#stats{grid-template-columns:repeat(2,1fr)}}
+article{background:#20282d;border-radius:12px;padding:16px}
+strong{display:block;font-size:26px;font-weight:650;margin-top:5px}
+.scroll{overflow:auto;border-radius:12px}
+table{border-collapse:collapse;width:100%;background:#1b2226}
+td,th{padding:12px;border-bottom:1px solid #fff1;text-align:left;white-space:nowrap}
+th{color:#ffc098;font-size:12px}
+td:nth-child(9){min-width:280px;max-width:440px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:580px){header{font-size:11px}form{padding:20px}.tools label{margin:0;width:100%}}

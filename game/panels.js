@@ -19,7 +19,8 @@ export function pause(s,prefs,mode,touch,stored){
       <label class="sensitivity">Look sensitivity<input id="sensitivity" type="range" min=".35" max="2" step=".05" value="${prefs.sensitivity}"></label>
       <div class="pairs">${action('motion','Camera sway · '+(prefs.steady?'Off':'On'))}${action('sound','Sound · '+(prefs.quiet?'Off':'On'))}</div>
       ${touch?'<p class="keys">Left stick to walk or drive. Drag the view to look around. Tap the action prompt to interact.</p>':controls}`:'')+
-    action('film','Return to cinematic','plain')
+    action('feedback','Feedback & LinkedIn')+action('film','Return to cinematic','plain')+
+    action('forget','Forget registration & leave','plain')
 }
 export function restart(prefs){
   return title('Martian 101 &nbsp; / &nbsp; Reset progress','Start a new shift?','Replace the current checkpoint. Your best score of '+number(prefs.best)+' XP stays on this device.')+

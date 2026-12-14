@@ -1,5 +1,6 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
+import {registerPlayer,skipFeedback} from './test-crew-helper.mjs'
 import {preview} from 'vite'
 
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',args:['--enable-unsafe-swiftshader']})
@@ -33,10 +34,12 @@ try{
   await page.goto(url+'?t=0')
   await page.waitForFunction(()=>window.mars)
   await page.click('#firstSol')
+  await registerPlayer(page)
   await page.waitForSelector('#assignment')
   await measure('Commons')
   await page.keyboard.press('Escape')
   await page.click('[data-do=film]')
+  await skipFeedback(page)
   // Load a test-only saved checkpoint at the bay, away from the hatch and rover.
   await page.evaluate(()=>{
     const key='martian101.sol.v1'
@@ -56,6 +59,7 @@ try{
   await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
   await page.waitForSelector('#modal.pause')
   await page.click('[data-do=film]')
+  await skipFeedback(page)
   assert.equal(await page.evaluate(()=>mars.time),0)
   assert.deepEqual(errors,[])
   console.log('PASS production startup, gameplay movement, focus loss, film restore')

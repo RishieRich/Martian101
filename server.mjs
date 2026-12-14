@@ -2,6 +2,9 @@ import {createServer} from 'node:http'
 import {readFileSync,readdirSync} from 'node:fs'
 import {extname,join} from 'node:path'
 import {gzipSync} from 'node:zlib'
+import {database} from './backend/store.mjs'
+import {crewAPI} from './backend/api.mjs'
+import {schedule} from './backend/digest.mjs'
 
 const port=Number(process.env.PORT??8080)
 if(!Number.isInteger(port)||port<0||port>65535)throw new Error('Invalid PORT')
@@ -23,22 +26,46 @@ function add(path){
 }
 add('index.html')
 files.set('/',files.get('/index.html'))
+add('admin.html')
+files.set('/admin',files.get('/admin.html'))
 for(const name of readdirSync(join(dist,'assets')))add('assets/'+name)
 
 const sha=process.env.RAILWAY_GIT_COMMIT_SHA
 const commit=/^[a-f0-9]{40}$/i.test(sha)?sha:null
-const health=JSON.stringify({status:'ok',commit})
-const server=createServer((req,res)=>{
+const production=process.env.NODE_ENV==='production'||!!process.env.RAILWAY_PROJECT_ID||!!process.env.RAILWAY_ENVIRONMENT_ID
+const memory=!production&&!process.env.DATABASE_URL
+let connection
+function getDB(){
+  return connection??=database(memory).then(db=>{
+    if(!memory)schedule(db)
+    return db
+  }).catch(error=>{
+    connection=null
+    throw error
+  })
+}
+if(memory)console.log('Local crew data is in memory and will reset on restart.')
+else if(!process.env.DATABASE_URL)console.error('Set DATABASE_URL to enable crew registration.')
+const api=crewAPI(getDB,process.env.CREW_ADMIN_KEY)
+const server=createServer(async(req,res)=>{
   const path=req.url.split('?')[0]
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Cache-Control','no-store')
+  if(path.startsWith('/api/'))return api(req,res)
   if(req.method!=='GET'&&req.method!=='HEAD'){
     res.writeHead(405,{Allow:'GET, HEAD'}).end()
     return
   }
   if(path==='/healthz'){
-    res.writeHead(200,{'Content-Type':'application/json'}).end(health)
+    let ready=false
+    try{await (await getDB()).ready();ready=true}catch{}
+    res.writeHead(ready?200:503,{'Content-Type':'application/json'})
+    res.end(JSON.stringify({status:ready?'ok':'unavailable',commit,crew:ready?(memory?'memory':'postgres'):'unavailable'}))
     return
+  }
+  if(path==='/admin'||path==='/admin.html'){
+    res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('X-Robots-Tag','noindex')
   }
   const file=files.get(path)
   if(!file){

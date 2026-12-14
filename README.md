@@ -1,6 +1,6 @@
 # Martian 101 — Your First Sol
 
-Watch the original one-minute Project Mars film, orbit the site in **Explore**, or choose **Play First Sol** at any point. Take the first shift as a systems engineer at a 100-person settlement in Arcadia Planitia in 2070. The film remains silent. The game synthesizes local suit and vehicle sounds. The scene is procedural and runs without a backend, account, remote assets or API keys.
+Watch the original one-minute Project Mars film, orbit the site in **Explore**, or choose **Play First Sol** at any point. Take the first shift as a systems engineer at a 100-person settlement in Arcadia Planitia in 2070. The film and orbit view are open to everyone. Gameplay requires crew registration. The film remains silent. The game synthesizes local suit and vehicle sounds.
 
 ## Start
 
@@ -14,6 +14,10 @@ npm.cmd run dev
 Open [localhost:5173](http://localhost:5173/). The server listens on localhost only. Press Ctrl+C in its terminal to stop it. On macOS or Linux use `npm` in place of `npm.cmd`. Run `npm.cmd run build` to produce the static `dist` directory and `npm.cmd run preview` to serve that build locally.
 
 ## Play First Sol
+
+Enter your email and name and choose a country or **Prefer not to say**. You can opt in to being remembered on this browser for 30 days. The default cookie lasts for the browser session. Use **Forget registration & leave** on a shared device. This disconnects the registration and leaves the local game save in place.
+
+Pause or open your mission report for **Feedback & LinkedIn**. Returning to the cinematic also offers an optional rating and comment until you submit a response for that session. You can skip it. Closing the tab itself bypasses this prompt.
 
 Start in the commons. Look for the orange diamond and approach the air monitor on your left. Walk around the central planter to check your suit. Cycle the marked airlock, then head to Kestrel on the striped bay. Follow the paired poles out to the weather mast. Brake and exit to inspect it. Bring the rover back along the same route. Continue on foot to the ice works, oxygen plant, crop gallery and emergency power cabinet.
 
@@ -34,7 +38,7 @@ Six missions award 1,100 XP. Discover ten sites for 150 more. Complete the shift
 
 The suit replenishes in the commons and farm. Stop in the rover bay to charge Kestrel. **Recover at habitat** returns you and the rover to safety while preserving objectives. Using recovery during a mission forfeits the safe shift bonus. Recovery in free exploration preserves all earned XP.
 
-Local storage holds one checkpoint, preferences and a personal best for this browser and origin. New game replaces this checkpoint. No progress is uploaded. The report can download a local PNG or copy your result. On localhost the shared link points to the GitHub project. When hosted it points to the current app URL.
+Local storage holds one checkpoint, preferences and a personal best for this browser and origin. New game replaces this checkpoint. The server receives active time, missions reached, XP and optional feedback. It cannot restore a saved world. The report can download a local PNG or copy your result. On localhost the shared link points to the GitHub project. When hosted it points to the current app URL.
 
 ## Watch and record
 
@@ -91,10 +95,28 @@ Use the repository root, the `main` branch and Railpack with Node.js 24. Keep de
 | Start command | `npm start` |
 | Healthcheck path | `/healthz` |
 
-`server.mjs` serves the compiled index and assets using Node built-ins. It binds to `0.0.0.0` on Railway's injected `PORT` and defaults to 8080 locally. No API keys are required. Ensure the public domain's target port matches the listening port. Remove stale service overrides that run Vite in dev or preview mode.
+`server.mjs` serves the compiled pages and crew API. It binds to `0.0.0.0` on Railway's injected `PORT` and defaults to 8080 locally. Ensure the public domain's target port matches the listening port. Remove stale service overrides that run Vite in dev or preview mode.
+
+**Before deploying**, connect a [Railway PostgreSQL service](https://docs.railway.com/databases/postgresql) and configure these private variables on the web service. Never prefix them with `VITE_` or store values in Git.
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Required in production. Reference the private PostgreSQL URL. The database user needs permission to create tables and indexes. |
+| `CREW_ADMIN_KEY` | Generate a random, private key of at least 32 characters for `/admin`. Without it the dashboard remains locked. |
+| `DIGEST_TO` | Optional owner inbox. |
+| `DIGEST_FROM` | Sender address on a [verified Resend domain](https://resend.com/docs/dashboard/domains/introduction). |
+| `RESEND_API_KEY` | Private sending key. Leave all three mail settings unset to disable the summary. |
+
+Keep the web process running for the optional summary. From 09:00 India time it checks every 15 minutes for the previous day's unsent aggregate report. The scheduler uses a database marker and a [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) to avoid duplicate messages. A provider acceptance records a send. Delivery to the inbox depends on the provider. An entire missed day is not backfilled.
 
 After merging a release PR, verify [GitHub autodeploys](https://docs.railway.com/deployments/github-autodeploys) or use **Deploy Latest Commit**. [Redeploy](https://docs.railway.com/deployments/deployment-actions) on an older deployment reuses its code and settings. Check that `/healthz` returns HTTP 200 and compare its `commit` with the deployed GitHub revision. The value is null when Railway's Git SHA is absent. Verify **Play First Sol** loads the habitat.
 
-## Static hosting
+## Crew data
 
-For a Vercel project use the Vite preset, the repository root, `npm run build` and output directory `dist`. No environment variables or server functions are needed. WebGL 2 is required for the interactive modes.
+Open `/admin` over HTTPS and enter the private key. The dashboard shows session rows, aggregate counts, feedback filters and CSV export of the current 50-row page. Lock the page when finished. The key lives in the open page's memory. Keep exports private and handle deletion requests separately for saved CSVs and backups.
+
+The app counts page loads, including refreshes, by India calendar day. It stores no IP address in the database. A play starts when the simulation first advances. Sessions keep the highest mission count and XP reached, even for a resumed save. Player counts group unverified, lowercased email addresses. Treat them as estimates. Active time updates periodically and on pause or exit, so abrupt closure and offline play can lose the final update.
+
+The app creates `mars_crew`, `mars_plays` and `mars_daily` automatically. A daily cleanup removes registrations older than 180 days and their associated records. To honor verified deletion requests, remove the relevant registration rows from `mars_crew` using their IDs. The database cascades deletion to the session rows. Anonymous daily totals are separate.
+
+Vite dev and preview use disposable in-memory PostgreSQL for local testing. `npm start` without a database does the same only outside production and Railway. Use synthetic records locally. Production requires the database and returns HTTP 503 at `/healthz` if it cannot connect. Static-only hosting supports the film and orbit view. Registration, gameplay and the owner dashboard require the same-origin Node API.

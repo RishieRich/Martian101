@@ -78,7 +78,7 @@ export function inputController(canvas,hud,state){
   for(const evt of ['pointercancel','pointerup','lostpointercapture'])document.addEventListener(evt,release)
   const actions={KeyE:'use',KeyM:'map',Tab:'journal',KeyC:'cam',Escape:'pause',Space:'jump'}
   document.addEventListener('keydown',e=>{
-    if(!state.active()||e.ctrlKey||e.altKey||e.metaKey)return
+    if(!state.active()||state.dialog()||e.ctrlKey||e.altKey||e.metaKey)return
     if(state.blocked()){
       if(e.code==='Escape'||e.code==='KeyM'&&state.mode()==='map'||e.code==='Tab'&&state.mode()==='journal'&&!e.shiftKey){
         e.preventDefault();if(!e.repeat)state.dismiss()
