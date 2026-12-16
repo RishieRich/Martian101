@@ -1,5 +1,6 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
+import {registerPlayer,waitForEntry,skipFeedback} from './test-crew-helper.mjs'
 const url=process.env.MARS_URL||'http://localhost:5173/'
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',args:['--enable-unsafe-swiftshader']})
 const errors=[]
@@ -16,6 +17,7 @@ async function open(page,baseline=false){
   await page.waitForFunction(()=>window.mars,null,{timeout:90000})
   const original=baseline?await filmFrame(page):null
   await page.click('#firstSol')
+  await registerPlayer(page)
   await page.waitForSelector('#assignment')
   await page.waitForFunction(()=>document.querySelector('#assignment strong').textContent.length)
   return original
@@ -50,17 +52,21 @@ async function smoke(){
   else await page.keyboard.press('Escape')
   await page.waitForSelector('#modal.pause')
   await page.click('[data-do=film]')
+  await skipFeedback(page)
   assert.equal(await page.evaluate(()=>mars.time),2)
   assert(original.equals(await filmFrame(page)),'Film changed after returning from gameplay')
   for(let n=0;n<2;n++){
     await page.click('#firstSol')
+    await waitForEntry(page)
     await page.keyboard.press('Escape')
     await page.waitForSelector('#modal.pause')
     await page.click('[data-do=film]')
+    await skipFeedback(page)
   }
   await page.keyboard.press('ArrowRight')
   assert.equal(await page.evaluate(()=>mars.time),7)
   await page.click('#firstSol')
+  await waitForEntry(page)
   await page.evaluate(()=>{
     Object.defineProperty(document,'hidden',{value:true,configurable:true})
     document.dispatchEvent(new Event('visibilitychange'))
@@ -69,6 +75,7 @@ async function smoke(){
   })
   await page.waitForSelector('#modal.pause')
   await page.click('[data-do=film]')
+  await skipFeedback(page)
   for(const width of [320,390,760,761,800,950,1024]){
     await page.setViewportSize({width,height:690})
     const clear=await page.evaluate(()=>{
@@ -102,6 +109,7 @@ async function smoke(){
   await capture(mobile,'landscape')
   await mobile.tap('[data-do=pause]')
   await mobile.tap('[data-do=film]')
+  await mobile.tap('#crewSkip')
   // Stage a checkpoint at the bay. All motion and actions below are touch input.
   async function bay(suit){
     await mobile.evaluate(suit=>{
@@ -139,6 +147,7 @@ async function smoke(){
   await mobile.waitForFunction(()=>!solSnapshot().m.driving)
   await mobile.tap('[data-do=pause]')
   await mobile.tap('[data-do=film]')
+  await mobile.tap('#crewSkip')
   await bay(.18)
   await mobile.waitForSelector('#warning')
   await mobile.waitForSelector('#modal.rescue')

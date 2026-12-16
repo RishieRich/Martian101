@@ -89,7 +89,7 @@ export function initUI(app){
  button.onclick=()=>app.seek(i*10,true);$('menu').append(button)
  $('bars').append(document.createElement('div'))
  })
- const range=document.querySelector('input')
+ const range=document.querySelector('#track input')
  let dragging=false
  range.onpointerdown=()=>{dragging=true;resume=app.playing;app.seek(app.time)}
  range.oninput=()=>app.seek(Number(range.value),!dragging&&app.playing)

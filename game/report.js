@@ -22,7 +22,8 @@ export function report(s){
     `<div class="card"><strong>${rank(s)}</strong>${result(s).map(([a,b])=>'<div><small>'+a+'</small>'+b+'</div>').join('')}</div>
     <div class="pairs">${action('save','Download PNG')}${action('copy','Copy result')}</div>
     <div class="pairs">${action('url','Copy link')}${navigator.share?action('share','Share'):action('journal','View journal')}</div>`+
-    action('resume','Explore freely','primary')+action('new','Start another sol','plain')
+    action('resume','Explore freely','primary')+action('feedback','Feedback & LinkedIn')+
+    action('film','Return to cinematic','plain')+action('new','Start another sol','plain')
 }
 export async function share(s,cmd){
   if(cmd==='share'){

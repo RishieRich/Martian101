@@ -6,8 +6,10 @@ import {surveyor} from './forms.js'
 import {settlement} from './settlement.js'
 import {initUI} from './ui.js'
 import {initGame} from './game/game.js'
+import {crewPortal} from './crew/portal.js'
 const $=id=>document.getElementById(id)
 const canvas=$('scene'),mix=$('blend'),ctx=mix.getContext('2d',{alpha:false})
+const crew=crewPortal()
 function createRenderer(){
  try{return new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}
  catch{
@@ -62,7 +64,7 @@ function resize(){
  fadeFrame=-1;dirty=true;game.resize()
 }
 let savedFilm
-const game=initGame({canvas,world,ground,base,cam,hemi,key,person,renderer,colony},()=>{
+const game=initGame({canvas,world,ground,base,cam,hemi,key,person,renderer,colony,crew},()=>{
  cam.copy(savedFilm.camera)
  controls.enabled=exploring
  $('ui').hidden=false
@@ -73,10 +75,17 @@ const game=initGame({canvas,world,ground,base,cam,hemi,key,person,renderer,colon
  render()
 })
 $('firstSol').onclick=()=>{
+ if(crew.open||game.active)return
  savedFilm={camera:cam.clone(),playing}
  playing=false;controls.enabled=false;last=0
- $('ui').hidden=true;mix.style.opacity=0
- game.begin();resize()
+ crew.enter(()=>{
+   $('ui').hidden=true;mix.style.opacity=0
+   game.begin();resize()
+ },()=>{
+   controls.enabled=exploring
+   seek(t,savedFilm.playing)
+   $('firstSol').focus()
+ })
 }
 canvas.addEventListener('webglcontextlost',()=>{
  $('load').hidden=false;$('load').textContent='Graphics interrupted. Reload to continue from your last checkpoint.'
@@ -141,7 +150,7 @@ function explore(index){
  seek(t,!exploring&&t<60)
 }
 controls.addEventListener('change',()=>dirty=true)
-const ui=initUI({seek,explore,get time(){return t},get playing(){return playing},get exploring(){return exploring},get gaming(){return game.active}})
+const ui=initUI({seek,explore,get time(){return t},get playing(){return playing},get exploring(){return exploring},get gaming(){return game.active||crew.open}})
 function loop(now){
  if(game.active){
    game.frame(last?(now-last)*.001:0,now)

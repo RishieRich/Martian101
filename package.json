@@ -11,13 +11,15 @@
     "start": "node server.mjs",
     "lint": "oxlint --deny-warnings .",
     "preview": "vite preview",
-    "test": "node test-sol.mjs && node test-production.mjs"
+    "test": "node test-sol.mjs && node test-digest.mjs && node test-production.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.6",
+    "pg": "8.23.1",
     "three": "0.180.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "oxlint": "1.97.0",
     "playwright-core": "^1.56.1",
     "vite": "^7.3.1"

@@ -39,6 +39,6 @@ The production test counted animation frames during active play in headless Chro
 
 ## Implementation record
 
-The branch adds 21 files and changes nine relative to `417c885`, including five gameplay screenshots. No new runtime packages, server functions or credentials are required.
+The original campaign branch added 21 files and changed nine relative to `417c885`, including five gameplay screenshots. For the subsequent crew registration release, see [Railway database and dashboard setup](README.md#railway).
 
 Codex session counters for the two gameplay work periods through 2026-12-14 at 06:16:54 UTC show **34,106,508 tokens processed**. Of 34,051,919 input tokens, 33,553,408 were cached and 498,511 uncached, a 98.54% input cache hit rate. Output was 54,589 tokens. The combined development and test time at that snapshot was 34 min 40 s. This excludes earlier film work, the overnight gap and the final handoff after the snapshot. The log combines development and testing and supplies no actual subscription charge.

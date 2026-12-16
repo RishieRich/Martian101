@@ -1,6 +1,7 @@
 // Use DOM input and a controlled animation clock. No writes to game state.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
+import {registerPlayer,waitForEntry,skipFeedback} from './test-crew-helper.mjs'
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',args:['--enable-unsafe-swiftshader']})
 const page=await browser.newPage({viewport:{width:1200,height:720},acceptDownloads:true})
 const errors=[]
@@ -81,6 +82,7 @@ try{
   await page.goto('http://localhost:5173/?t=5&testSol',{timeout:100000})
   await page.waitForFunction(()=>window.solSnapshot,null,{polling:100})
   await page.evaluate(()=>document.getElementById('firstSol').click())
+  await registerPlayer(page)
   await tick(4);await step(0)
   await walk(-5.05,-.6);await inspect();await step(1)
   await walk(-3.85,3.6);await walk(3.64,3.8);await inspect();await step(2)
@@ -139,9 +141,10 @@ try{
   assert.match(await page.innerText('#modal'),/Mars Pioneer/)
   assert.match(await page.innerText('#modal'),/1,350 XP/)
   await act('resume')
-  await push('Escape');await act('film')
+  await push('Escape');await act('film');await skipFeedback(page)
   await page.reload({timeout:90000})
   await page.evaluate(()=>document.querySelector('#firstSol').click())
+  await waitForEntry(page)
   await tick(2);assert.equal((await state()).mode,'continue')
   await act('resume');await step(14)
   assert.equal((await state()).sol.visited.length,10)

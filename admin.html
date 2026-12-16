@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Crew log · Martian 101</title>
+<link rel="icon" href="./mars.svg">
+</head>
+<body>
+<header><img src="./mars.svg" width="30" height="30" alt="">Martian 101 <span>/ &nbsp; Mission control</span><button id="logout" hidden>Lock</button></header>
+<main>
+  <form id="signin">
+    <small>Owner access</small>
+    <h1>Crew log</h1>
+    <label>Private access key<input id="key" type="password" autocomplete="off" required></label>
+    <button>Open dashboard →</button>
+  </form>
+  <p role="alert" id="error"></p>
+  <section id="dashboard" hidden>
+    <small>Arcadia Station &nbsp; / &nbsp; Last 180 days</small>
+    <h1>Crew log</h1>
+    <div id="stats"></div>
+    <div class="tools"><label><input id="filter" type="checkbox"> Feedback only</label><button id="refresh">Refresh</button><button id="csv">Export page as CSV</button></div>
+    <div class="scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+    <div class="tools"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+    <form id="deletePlayer" autocomplete="off">
+      <label for="deleteEmail">Delete player by email</label>
+      <input id="deleteEmail" type="email" required maxlength="254" placeholder="Player email address">
+      <button>Delete player</button>
+      <output id="deleteResult" role="status"></output>
+    </form>
+    <p>Each row represents an entry into First Sol. Active players are counted by distinct self-reported email. Times use your device’s time zone. Lock the dashboard before leaving.</p>
+  </section>
+</main>
+<script type="module" src="./crew/admin.js"></script>
+</body></html>

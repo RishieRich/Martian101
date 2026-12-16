@@ -29,20 +29,22 @@ const doors=['lock','home','farm','exit']
 const repairs=['filter','oxygen','pump','grid']
 
 export function initGame(scene,leave){
-  const {canvas,cam,base}=scene
+  const {canvas,cam,base,crew}=scene
   const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
   const hud=buildHUD(cam,base,touch)
   const saved=readSave(),prefs=saved.prefs,audio=sounds(prefs)
   if(!saved.sol&&matchMedia('(prefers-reduced-motion: reduce)').matches)prefs.steady=true
   let sol=saved.sol,m=createMotion(saved.checkpoint),world,input
-  let active=false,mode='',cycle=null,focus='',off=[],allocation=40,wide=false
+  let active=false,mode='',cycle=null,focus='',off=[],allocation=40,wide=false,signingOut=false
   let stored=true,lastPaint=0,stamp=0,lastStep=0,needsRender=true,hasPlayed=false
   const blocked=()=>!!mode||!!cycle
+  let previousRun
   function save(){
     if(!sol)return
+    stamp=sol.seconds
+    if(previousRun)return
     if(sol.step===finish)prefs.best=Math.max(prefs.best,score(sol))
     stored=persist(sol,prefs,checkpoint(m))
-    stamp=sol.seconds
   }
   function jump(){
     if(!m.driving&&!m.jump)m.vy=m.p.room==='out'?1.84:1.12
@@ -68,13 +70,14 @@ export function initGame(scene,leave){
     if(mode==='map')html=mapPanel(sol,m,wide)
     if(mode==='journal')html=journal(sol,prefs)
     if(mode==='report')html=report(sol)
-    if(['pause','continue','rescue'].includes(mode))html=pause(sol,prefs,mode,touch,stored)
+    if(['pause','continue','rescue'].includes(mode))html=pause(sol,prefs,mode,touch,stored,crew.offline)
     if(mode==='new')html=restart(prefs)
     if(mode==='inspect')html=inspection(sol,focus)
     if(mode==='repair')html=repair(sol,focus,allocation,off)
     hud.panel(mode,html,!['rescue','new'].includes(mode))
   }
   function open(next){
+    crew.flush()
     mode=next;audio.hum()
     if(next==='map')wide=Math.abs(actor(m).x)>62||Math.abs(actor(m).z)>48||[4,5].includes(sol.step)
     input.unlock();save();show()
@@ -105,15 +108,27 @@ export function initGame(scene,leave){
     active=true;world.enable(true);needsRender=true
     hud.root.hidden=false
     audio.start()
-    if(sol&&!hasPlayed)open('continue')
+    if(crew.offline){
+      previousRun={sol,m,hasPlayed,stored,prefs:{...prefs}}
+      stored=false
+      start(0)
+      hud.tell('Crew records are offline. This run will not be saved.','Local session',8)
+    }else if(sol&&!hasPlayed)open('continue')
     else if(!sol)start(0)
     else resume(false)
     hasPlayed=true
-    if(!stored)hud.tell('Storage is unavailable. Progress lasts until you close this page.','Local session')
+    if(!stored&&!previousRun)hud.tell('Storage is unavailable. Progress lasts until you close this page.','Local session')
   }
   function end(){
     if(!active)return
+    crew.end()
     save();active=false;mode='';cycle=null
+    if(previousRun){
+      Object.assign(prefs,previousRun.prefs)
+      ;({sol,m,hasPlayed,stored}=previousRun)
+      previousRun=null
+      stamp=sol?.seconds??0
+    }
     hud.cycle(1);hud.root.hidden=true;input.unlock();audio.hum();world.enable(false)
     leave()
   }
@@ -157,8 +172,16 @@ export function initGame(scene,leave){
     }else step(focus)
   }
   function command(id){
-    if(!active||cycle)return
-    if(id==='film'){end();return}
+    if(!active||cycle||signingOut)return
+    if(id==='film'){crew.feedback(end,true);return}
+    if(id==='feedback'){crew.feedback(()=>{});return}
+    if(id==='forget'){
+      signingOut=true
+      hud.$('#notice').textContent='Forgetting this registration…'
+      crew.forget().then(end).catch(()=>{hud.$('#notice').textContent='Unable to sign out. Please retry.'})
+        .finally(()=>{signingOut=false})
+      return
+    }
     if(id==='sound'||id==='motion'){
       const k=id==='sound'?'quiet':'steady'
       prefs[k]=!prefs[k];audio.start();audio.cue();show();save();return
@@ -199,9 +222,10 @@ export function initGame(scene,leave){
     }
   })
   input=inputController(canvas,hud,{
-    touch,active:()=>active,blocked,mode:()=>mode,motion:()=>m,prefs,jump,command,
-    dismiss(){if(cycle||mode==='rescue')return;if(mode==='new')open('pause');else resume(false)},
+    touch,active:()=>active,dialog:()=>crew.open,blocked,mode:()=>mode,motion:()=>m,prefs,jump,command,
+    dismiss(){if(cycle||signingOut||mode==='rescue')return;if(mode==='new')open('pause');else resume(false)},
     suspend(){
+      crew.flush()
       if(cycle){cycle=null;hud.cycle(1)}
       if(!mode)open('pause');else save()
     }
@@ -241,7 +265,7 @@ export function initGame(scene,leave){
     let left=Math.min(dt,.125)
     while(left>0&&!mode){
       const delta=Math.min(1/60,left)
-      update(delta);left-=delta
+      update(delta);crew.track(sol,delta);left-=delta
     }
     m.steady=prefs.steady
     audio.hum(!mode&&m.driving?m.speed:0)
