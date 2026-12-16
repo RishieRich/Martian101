@@ -35,6 +35,8 @@
 .crew-primary span{font-size:20px}
 .crew-body .crew-error{margin:10px 0 0;color:#ffba9e;font-weight:650}
 .crew-error:empty{display:none}
+#crewOffline{width:100%;margin-top:12px;min-height:44px;border:1px solid #ffffff40;border-radius:12px;color:#fff;background:#ffffff0a}
+#crewOffline:hover{border-color:#ffb98d}
 .crew-body fieldset{border:0;margin:0;padding:0}
 .crew-stars{display:flex;gap:7px;margin-top:7px}
 .crew-stars label{position:relative;flex:1;cursor:pointer}

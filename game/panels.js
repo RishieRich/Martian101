@@ -9,7 +9,7 @@ export const title=(mark,name,desc='')=>`<div class="kicker">${mark}</div><h2>${
 const meter=(key,value)=>`<div><small>${key}</small><strong>${value}</strong></div>`
 const values=(...items)=>`<div class="telemetry">${items.map(pair=>meter(...pair)).join('')}</div>`
 const controls=`<p class="keys">WASD / arrows · Move &nbsp; E · Use &nbsp; Shift · Run<br>Space · Jump / brake &nbsp; C · Camera &nbsp; Esc · Pause<br>M · Map &nbsp; Tab · Journal &nbsp; Q / R · Turn</p>`
-export function pause(s,prefs,mode,touch,stored){
+export function pause(s,prefs,mode,touch,stored,offline){
   const head=mode==='continue'?'Your first sol':mode==='rescue'?'Reserve depleted':'Shift paused'
   return title('Martian 101 &nbsp; / &nbsp; Arcadia Planitia',head,mode==='rescue'?'The support team can recover your suit and rover. Your completed objectives stay logged.':
     rank(s)+' · '+score(s)+' XP · '+timeLabel(s.seconds)+(stored?'':' · Session only'))+
@@ -20,7 +20,7 @@ export function pause(s,prefs,mode,touch,stored){
       <div class="pairs">${action('motion','Camera sway · '+(prefs.steady?'Off':'On'))}${action('sound','Sound · '+(prefs.quiet?'Off':'On'))}</div>
       ${touch?'<p class="keys">Left stick to walk or drive. Drag the view to look around. Tap the action prompt to interact.</p>':controls}`:'')+
     action('feedback','Feedback & LinkedIn')+action('film','Return to cinematic','plain')+
-    action('forget','Forget registration & leave','plain')
+    (offline?'':action('forget','Forget registration & leave','plain'))
 }
 export function restart(prefs){
   return title('Martian 101 &nbsp; / &nbsp; Reset progress','Start a new shift?','Replace the current checkpoint. Your best score of '+number(prefs.best)+' XP stays on this device.')+

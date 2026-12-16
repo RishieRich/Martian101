@@ -38,11 +38,13 @@ export function initGame(scene,leave){
   let active=false,mode='',cycle=null,focus='',off=[],allocation=40,wide=false,signingOut=false
   let stored=true,lastPaint=0,stamp=0,lastStep=0,needsRender=true,hasPlayed=false
   const blocked=()=>!!mode||!!cycle
+  let previousRun
   function save(){
     if(!sol)return
+    stamp=sol.seconds
+    if(previousRun)return
     if(sol.step===finish)prefs.best=Math.max(prefs.best,score(sol))
     stored=persist(sol,prefs,checkpoint(m))
-    stamp=sol.seconds
   }
   function jump(){
     if(!m.driving&&!m.jump)m.vy=m.p.room==='out'?1.84:1.12
@@ -68,7 +70,7 @@ export function initGame(scene,leave){
     if(mode==='map')html=mapPanel(sol,m,wide)
     if(mode==='journal')html=journal(sol,prefs)
     if(mode==='report')html=report(sol)
-    if(['pause','continue','rescue'].includes(mode))html=pause(sol,prefs,mode,touch,stored)
+    if(['pause','continue','rescue'].includes(mode))html=pause(sol,prefs,mode,touch,stored,crew.offline)
     if(mode==='new')html=restart(prefs)
     if(mode==='inspect')html=inspection(sol,focus)
     if(mode==='repair')html=repair(sol,focus,allocation,off)
@@ -106,16 +108,27 @@ export function initGame(scene,leave){
     active=true;world.enable(true);needsRender=true
     hud.root.hidden=false
     audio.start()
-    if(sol&&!hasPlayed)open('continue')
+    if(crew.offline){
+      previousRun={sol,m,hasPlayed,stored,prefs:{...prefs}}
+      stored=false
+      start(0)
+      hud.tell('Crew records are offline. This run will not be saved.','Local session',8)
+    }else if(sol&&!hasPlayed)open('continue')
     else if(!sol)start(0)
     else resume(false)
     hasPlayed=true
-    if(!stored)hud.tell('Storage is unavailable. Progress lasts until you close this page.','Local session')
+    if(!stored&&!previousRun)hud.tell('Storage is unavailable. Progress lasts until you close this page.','Local session')
   }
   function end(){
     if(!active)return
     crew.end()
     save();active=false;mode='';cycle=null
+    if(previousRun){
+      Object.assign(prefs,previousRun.prefs)
+      ;({sol,m,hasPlayed,stored}=previousRun)
+      previousRun=null
+      stamp=sol?.seconds??0
+    }
     hud.cycle(1);hud.root.hidden=true;input.unlock();audio.hum();world.enable(false)
     leave()
   }

@@ -1,6 +1,6 @@
 # Martian 101 — Your First Sol
 
-Watch the original one-minute Project Mars film, orbit the site in **Explore**, or choose **Play First Sol** at any point. Take the first shift as a systems engineer at a 100-person settlement in Arcadia Planitia in 2070. The film and orbit view are open to everyone. Gameplay requires crew registration. The film remains silent. The game synthesizes local suit and vehicle sounds.
+Watch the original one-minute Project Mars film, orbit the site in **Explore**, or choose **Play First Sol** at any point. Take the first shift as a systems engineer at a 100-person settlement in Arcadia Planitia in 2070. The film and orbit view are open to everyone. Register to play First Sol. If crew records are offline, you can play a temporary run without saving. The film remains silent. The game synthesizes local suit and vehicle sounds.
 
 ## Start
 
@@ -84,7 +84,7 @@ For the full 60-second playback run `node playback.mjs` against the local dev se
 
 The six shots use dissolves, time-lapse assembly, sectional views and flow bands to explain the design. The game adds a simplified resource model. Neither mode predicts mission safety.
 
-## Railway
+## Deploy on Railway + Neon
 
 Use the repository root, the `main` branch and Railpack with Node.js 24. Keep development dependencies available at build time. Vite needs them to produce `dist/`.
 
@@ -93,23 +93,29 @@ Use the repository root, the `main` branch and Railpack with Node.js 24. Keep de
 | Clean install for local reproduction | `npm ci --include=dev` |
 | Build command | `npm run build` |
 | Start command | `npm start` |
-| Healthcheck path | `/healthz` |
+| Healthcheck path and timeout | `/healthz` with a 60-second timeout |
 
 `server.mjs` serves the compiled pages and crew API. It binds to `0.0.0.0` on Railway's injected `PORT` and defaults to 8080 locally. Ensure the public domain's target port matches the listening port. Remove stale service overrides that run Vite in dev or preview mode.
 
-**Before deploying**, connect a [Railway PostgreSQL service](https://docs.railway.com/databases/postgresql) and configure these private variables on the web service. Never prefix them with `VITE_` or store values in Git.
+Create a Neon Free project in AWS US East 1 (N. Virginia). In **Connect**, enable pooling. Set only these three variables on the Railway web service. Keep secrets out of Git, logs and client bundles.
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Required in production. Reference the private PostgreSQL URL. The database user needs permission to create tables and indexes. |
-| `CREW_ADMIN_KEY` | Generate a random, private key of at least 32 characters for `/admin`. Without it the dashboard remains locked. |
-| `DIGEST_TO` | Optional owner inbox. |
-| `DIGEST_FROM` | Sender address on a [verified Resend domain](https://resend.com/docs/dashboard/domains/introduction). |
-| `RESEND_API_KEY` | Private sending key. Leave all three mail settings unset to disable the summary. |
+| `DATABASE_URL` | Neon pooled connection string with `sslmode=require`. The role must be able to create tables and indexes. |
+| `CREW_ADMIN_KEY` | Generate a random key locally with at least 32 characters. Keep a private copy for signing in to `/admin`. |
+| `NODE_ENV` | Set to `production`. |
 
-Keep the web process running for the optional summary. From 09:00 India time it checks every 15 minutes for the previous day's unsent aggregate report. The scheduler uses a database marker and a [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) to avoid duplicate messages. A provider acceptance records a send. Delivery to the inbox depends on the provider. An entire missed day is not backfilled.
+Leave `DIGEST_TO`, `DIGEST_FROM` and `RESEND_API_KEY` intentionally unset. The disabled digest makes no network requests or database queries. The maintenance job still checks for expired data once a day while running and on database initialization.
 
-After merging a release PR, verify [GitHub autodeploys](https://docs.railway.com/deployments/github-autodeploys) or use **Deploy Latest Commit**. [Redeploy](https://docs.railway.com/deployments/deployment-actions) on an older deployment reuses its code and settings. Check that `/healthz` returns HTTP 200 and compare its `commit` with the deployed GitHub revision. The value is null when Railway's Git SHA is absent. Verify **Play First Sol** loads the habitat.
+After merging, check that Railway deployed the latest `main` commit. Verify these paths over HTTPS.
+
+- `/healthz` returns HTTP 200 and the deployed commit (or null if absent). This liveness check never contacts Neon.
+- `/readyz` checks PostgreSQL and returns HTTP 200 with `crew` set to `postgres`, or HTTP 503 when unavailable. Check manually to avoid repeatedly waking idle compute.
+- Register a test player, play First Sol and submit feedback. Check the session in `/admin` and delete the test registration.
+
+### When free limits run out
+
+[Railway Free](https://docs.railway.com/pricing/free-plan) stops the app until the next cycle when its usage credit runs out. When [Neon Free](https://neon.com/pricing) exhausts its compute allowance, it refuses connections until the allowance resets. If the app is still running, a registration outage offers **Play without saving**. The temporary run sends no progress or feedback and leaves the browser checkpoint unchanged.
 
 ## Crew data
 
@@ -117,6 +123,6 @@ Open `/admin` over HTTPS and enter the private key. The dashboard shows session 
 
 The app counts page loads, including refreshes, by India calendar day. It stores no IP address in the database. A play starts when the simulation first advances. Sessions keep the highest mission count and XP reached, even for a resumed save. Player counts group unverified, lowercased email addresses. Treat them as estimates. Active time updates periodically and on pause or exit, so abrupt closure and offline play can lose the final update.
 
-The app creates `mars_crew`, `mars_plays` and `mars_daily` automatically. A daily cleanup removes registrations older than 180 days and their associated records. To honor verified deletion requests, remove the relevant registration rows from `mars_crew` using their IDs. The database cascades deletion to the session rows. Anonymous daily totals are separate.
+The app creates `mars_crew`, `mars_plays` and `mars_daily` automatically. The retention period is 180 days. Cleanup removes expired registrations and their sessions. Player information is never used for marketing. For verified deletion requests, use **Delete player by email** in `/admin`. Confirm the address carefully. All matching registrations, plays and feedback are removed together. Anonymous daily totals remain separate.
 
-Vite dev and preview use disposable in-memory PostgreSQL for local testing. `npm start` without a database does the same only outside production and Railway. Use synthetic records locally. Production requires the database and returns HTTP 503 at `/healthz` if it cannot connect. Static-only hosting supports the film and orbit view. Registration, gameplay and the owner dashboard require the same-origin Node API.
+Vite dev and preview use disposable in-memory PostgreSQL for local testing. `npm start` without a database does the same only outside production and Railway. Use synthetic records locally. Production never falls back to an in-memory database.

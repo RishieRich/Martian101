@@ -143,6 +143,10 @@ try{
    const csv=await readFile(await file.path(),'utf8')
    assert.match(csv,/engineer@example.invalid/)
    assert.doesNotMatch(csv,/mobile@example.invalid/)
+   await page.fill('#deleteEmail','absent@example.invalid')
+   page.once('dialog',dialog=>dialog.accept())
+   await page.click('#deletePlayer button')
+   await page.getByText('Registrations deleted: 0').waitFor()
    await click('logout')
    assert.equal(await page.innerText('tbody'),'')
  }
@@ -162,6 +166,40 @@ try{
  assert.equal(preview.status(),200)
  assert.match(preview.headers()['content-type'],/^image\/jpeg/)
  console.log('WebGL fallback logo and station preview passed')
+ if(process.env.TEST_OWNER_KEY){
+   const offline=await browser.newPage()
+   const writes=[]
+   offline.on('request',request=>{
+     if(/\/api\/(progress|feedback)$/.test(request.url()))writes.push(request.url())
+   })
+   await offline.route('**/api/enter',route=>route.fulfill({status:503,json:{error:'Crew service unavailable.'}}))
+   await offline.goto(url+'?t=2')
+   await offline.click('#firstSol')
+   await offline.getByText('Crew service unavailable.').waitFor()
+   await offline.getByRole('button',{name:'Play without saving'}).click()
+   await offline.waitForSelector('#assignment')
+   assert.equal(await offline.textContent('#call span'),'Crew records are offline. This run will not be saved.')
+   await offline.keyboard.press('Escape')
+   await offline.click('[data-do=feedback]')
+   assert.equal(await offline.locator('#crewFeedback').count(),0)
+   await offline.click('#crewSkip')
+   await offline.click('[data-do=film]')
+   await offline.waitForSelector('#firstSol')
+   assert.deepEqual(writes,[])
+   assert.equal(await offline.evaluate(()=>localStorage.length+sessionStorage.length),0)
+   await offline.route('**/api/enter',route=>route.request().postDataJSON().profile?
+     route.abort('failed'):route.fulfill({json:{register:true}}))
+   await offline.click('#firstSol')
+   await offline.fill('[name=email]','offline@example.invalid')
+   await offline.fill('[name=name]','Offline Example')
+   await offline.selectOption('[name=country]','IN')
+   await offline.click('#crewRegister button')
+   await offline.click('#crewOffline')
+   await offline.waitForSelector('#assignment')
+   assert.equal(await offline.evaluate(()=>localStorage.length+sessionStorage.length),0)
+   assert.deepEqual(writes,[])
+   console.log('PASS offline entry, no progress, feedback or local save')
+ }
  }
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
