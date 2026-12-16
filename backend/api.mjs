@@ -1,5 +1,5 @@
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto'
-import {registration} from '../crew/fields.js'
+import {registration,validEmail} from '../crew/fields.js'
 
 const digest=value=>createHash('sha256').update(value).digest()
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
@@ -62,11 +62,16 @@ export function crewAPI(getDB,adminKey){
         (seconds===null?'':'; Max-Age='+seconds)+(secure?'; Secure':''))
     }
     try{
-      if(path==='/api/owner'){
+      if(path==='/api/owner'||path==='/api/owner/delete'){
         if(!adminKey||adminKey.length<32)return fail(503,'Owner access is not configured.')
         if(!timingSafeEqual(digest(req.headers.authorization||''),digest('Bearer '+adminKey))){
           if(!allowed(req,'owner',8))return fail(429,'Please wait before trying again.')
           return fail(401,'Invalid access key.')
+        }
+        if(path==='/api/owner/delete'){
+          const email=validEmail(data.email)
+          if(!email)return fail(400,'Enter a valid email address.')
+          return ok({deleted:await (await getDB()).deleteByEmail(email)})
         }
         if(!integer(data.offset,10000000))return fail(400,'Invalid page.')
         const db=await getDB()
@@ -81,7 +86,8 @@ export function crewAPI(getDB,adminKey){
       if(path==='/api/enter'){
         if(!allowed(req,'entry',25))return fail(429,'Please wait a minute before entering again.')
         if(!data.profile){
-          const id=hash&&await (await getDB()).enter(hash)
+          const db=await getDB()
+          const id=hash&&await db.enter(hash)
           return ok(id?{id}:{register:true})
         }
         const profile=registration(data.profile)

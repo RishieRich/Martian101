@@ -17,6 +17,10 @@ button:hover{border-color:#ffab7c}
 form input,form button{width:100%;margin-top:10px}
 form button{background:#ffab7c;color:#211b18;margin-top:22px}
 #error{color:#ffb595;text-align:center}
+#deletePlayer{width:100%;margin:0;padding:18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#deletePlayer input{width:min(100%,320px);margin:0}
+#deletePlayer button{width:auto;margin:0;background:transparent;color:#ffb595;border-color:#ffb59580}
+#deletePlayer button:hover{background:#ffb59515}
 #stats{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
 @media(max-width:850px){#stats{grid-template-columns:repeat(2,1fr)}}
 article{background:#20282d;border-radius:12px;padding:16px}

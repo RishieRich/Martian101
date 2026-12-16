@@ -28,17 +28,23 @@ function lock(){
   document.querySelector('tbody').replaceChildren()
   $('error').textContent=''
   $('filter').checked=false
+  $('deletePlayer').reset()
+  $('deleteResult').textContent=''
+}
+async function owner(path,data){
+  const r=await fetch('/api/owner'+path,{method:'POST',headers:{
+    Authorization:'Bearer '+secret,'Content-Type':'application/json'
+  },body:JSON.stringify(data)})
+  const result=await r.json()
+  if(!r.ok)throw Error(result.error)
+  return result
 }
 async function load(at){
   const current=++serial
   $('error').textContent=''
   try{
-    const r=await fetch('/api/owner',{method:'POST',headers:{
-      Authorization:'Bearer '+secret,'Content-Type':'application/json'
-    },body:JSON.stringify({offset:at,feedbackOnly:$('filter').checked})})
-    const result=await r.json()
+    const result=await owner('',{offset:at,feedbackOnly:$('filter').checked})
     if(serial!==current)return
-    if(!r.ok)throw Error(result.error)
     $('signin').hidden=true
     $('dashboard').hidden=$('logout').hidden=false
     $('stats').replaceChildren()
@@ -77,6 +83,24 @@ $('signin').onsubmit=e=>{
   load(0)
 }
 $('logout').onclick=lock
+$('deletePlayer').onsubmit=async e=>{
+  e.preventDefault()
+  const email=$('deleteEmail').value.trim().toLowerCase()
+  if(!confirm('Permanently delete all registrations, plays and feedback for '+email+'?'))return
+  const button=e.currentTarget.querySelector('button')
+  const key=secret
+  button.disabled=true
+  $('deleteResult').textContent='Deleting…'
+  try{
+    const {deleted}=await owner('/delete',{email})
+    if(secret!==key)return
+    $('deleteEmail').value=''
+    $('deleteResult').textContent='Registrations deleted: '+deleted
+    await load(0)
+  }catch(error){
+    if(secret===key)$('deleteResult').textContent=error.message
+  }finally{button.disabled=false}
+}
 $('prev').onclick=()=>load(offset-50)
 $('next').onclick=()=>load(offset+50)
 $('filter').onchange=$('refresh').onclick=()=>load(0)

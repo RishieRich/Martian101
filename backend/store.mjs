@@ -29,6 +29,25 @@ CREATE TABLE IF NOT EXISTS mars_daily (
 );
 `
 
+export function poolOptions(connectionString){
+  const url=new URL(connectionString)
+  const params=url.searchParams
+  // pg uses the last value when a URL parameter is repeated.
+  const host=params.getAll('host').at(-1)||url.hostname
+  const mode=params.getAll('sslmode').at(-1)
+  if(process.env.NODE_ENV==='production'&&!['localhost','127.0.0.1'].includes(host)
+    &&!['require','verify-full'].includes(mode)){
+    console.error('Remote production PostgreSQL requires sslmode=require or sslmode=verify-full in DATABASE_URL.')
+    throw Error('Missing PostgreSQL TLS configuration')
+  }
+  // Preserve pg 8's certificate and hostname verification without the sslmode alias warning.
+  if(mode==='require')params.set('sslmode','verify-full')
+  const enableChannelBinding=['require','prefer'].includes(params.get('channel_binding'))
+  params.delete('channel_binding')
+  return {connectionString:url.href,enableChannelBinding,max:5,idleTimeoutMillis:10000,
+    connectionTimeoutMillis:15000,query_timeout:10000}
+}
+
 export async function database(memory=false){
   let db
   if(memory){
@@ -38,9 +57,15 @@ export async function database(memory=false){
   }else{
     if(!process.env.DATABASE_URL)throw Error('Missing DATABASE_URL')
     const {Pool}=await import('pg')
-    db=new Pool({connectionString:process.env.DATABASE_URL,max:5,connectionTimeoutMillis:6000,query_timeout:10000})
+    db=new Pool(poolOptions(process.env.DATABASE_URL))
     db.on('error',()=>console.error('PostgreSQL connection interrupted'))
-    await db.query(schema)
+    try{
+      // Independent, idempotent DDL needs no session state across transactions.
+      for(const sql of schema.split(';'))if(sql.trim())await db.query(sql)
+    }catch(error){
+      await db.end()
+      throw error
+    }
   }
   return store(db)
 }
@@ -50,6 +75,10 @@ export function store(db){
   const one=async(sql,args)=>(await rows(sql,args))[0]
   return {
     ready:()=>one('SELECT 1'),
+    async deleteByEmail(email){
+      const result=await db.query('DELETE FROM mars_crew WHERE email=$1',[email.trim().toLowerCase()])
+      return result.rowCount??result.affectedRows
+    },
     open:()=>rows(`INSERT INTO mars_daily(day,opens) VALUES ((now() AT TIME ZONE 'Asia/Kolkata')::date,1)
       ON CONFLICT(day) DO UPDATE SET opens=mars_daily.opens+1`),
     async enter(hash,profile){

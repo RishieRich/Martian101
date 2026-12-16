@@ -14,12 +14,16 @@ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ
 VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW`.trim().split(/\s+/)
 
 export const profileURL='https://www.linkedin.com/in/rishikesh-pote-82162b126/'
+export function validEmail(value){
+  const email=typeof value==='string'?value.trim().toLowerCase():''
+  return email.length<=254&&/^[^\s@<>\p{Cc}]+@[^\s@<>.\p{Cc}]+(?:\.[^\s@<>.\p{Cc}]+)+$/u.test(email)?email:null
+}
 export function registration(data){
   const name=typeof data.name==='string'?data.name.trim().replace(/\s+/gu,' '):''
-  const email=typeof data.email==='string'?data.email.trim().toLowerCase():''
+  const email=validEmail(data.email)
   const country=data.country
   if(!/\p{L}/u.test(name)||name.length>80||/[<>\p{Cc}]/u.test(name))return {error:'Enter your name (up to 80 characters).'}
-  if(email.length>254||!/^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/u.test(email))return {error:'Enter a valid email address.'}
+  if(!email)return {error:'Enter a valid email address.'}
   if(country!=='--'&&!countries.includes(country))return {error:'Choose a country or select Prefer not to say.'}
   return {name,email,country}
 }

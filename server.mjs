@@ -57,10 +57,18 @@ const server=createServer(async(req,res)=>{
     return
   }
   if(path==='/healthz'){
-    let ready=false
-    try{await (await getDB()).ready();ready=true}catch{}
-    res.writeHead(ready?200:503,{'Content-Type':'application/json'})
-    res.end(JSON.stringify({status:ready?'ok':'unavailable',commit,crew:ready?(memory?'memory':'postgres'):'unavailable'}))
+    res.writeHead(200,{'Content-Type':'application/json'})
+    res.end(JSON.stringify({status:'ok',commit}))
+    return
+  }
+  if(path==='/readyz'){
+    res.setHeader('Content-Type','application/json')
+    try{
+      await (await getDB()).ready()
+      res.end(JSON.stringify({status:'ok',crew:memory?'memory':'postgres'}))
+    }catch{
+      res.writeHead(503).end(JSON.stringify({status:'unavailable'}))
+    }
     return
   }
   if(path==='/admin'||path==='/admin.html'){

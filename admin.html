@@ -24,6 +24,12 @@
     <div class="tools"><label><input id="filter" type="checkbox"> Feedback only</label><button id="refresh">Refresh</button><button id="csv">Export page as CSV</button></div>
     <div class="scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>
     <div class="tools"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+    <form id="deletePlayer" autocomplete="off">
+      <label for="deleteEmail">Delete player by email</label>
+      <input id="deleteEmail" type="email" required maxlength="254" placeholder="Player email address">
+      <button>Delete player</button>
+      <output id="deleteResult" role="status"></output>
+    </form>
     <p>Each row represents an entry into First Sol. Active players are counted by distinct self-reported email. Times use your device’s time zone. Lock the dashboard before leaving.</p>
   </section>
 </main>

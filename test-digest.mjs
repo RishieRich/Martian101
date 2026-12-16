@@ -29,7 +29,7 @@ async function fakeSend(url,request){
   return {ok:true}
 }
 await daily(db,env,before,fakeSend)
-await daily(db,{},after,fakeSend)
+await daily(new Proxy({},{get(){assert.fail('Disabled digest accessed the database')}}),{},after,fakeSend)
 assert.equal(deliveries,0)
 await assert.rejects(daily(db,env,after,async()=>({ok:false})))
 await daily(db,env,after,fakeSend)
